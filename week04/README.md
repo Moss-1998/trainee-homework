@@ -1,16 +1,23 @@
-# 第 4 周 · 阶段一结业项目
+# 第 4 周 · 待办清单服务
 
-截止：2026-12-29 23:59（北京时间）
+## 启动
 
-## 要交什么
+安装 Git 和 Python 3.9 或更高版本，然后在终端运行以下命令。
 
-待办清单服务，要求见[课程页](https://minrit.github.io/trainee-2027/)「阶段一验收」：
+```bash
+git clone https://github.com/Moss-1998/trainee-homework.git
+cd trainee-homework/week04
+python3 app.py
+```
 
-- 用 Python 写，数据存 SQLite
-- `GET /todos`、`POST /todos`、`GET /todos?q=关键词`
-- 这个文件夹里的 README 要写清楚从零开始怎么跑起来，并附 curl 调用示例
-- 至少 5 次能看懂在改什么的提交
+首次启动会自动创建 SQLite 数据库 `todos.db`。
 
-## 我的说明
+## 调用示例
 
-（在这里写你做了什么、怎么运行、遇到了什么问题）
+另开终端，依次新增待办、查询全部、按关键词搜索。
+
+```bash
+curl -X POST http://127.0.0.1:8000/todos -H 'Content-Type: application/json' -d '{"title":"复习 SQL"}'
+curl http://127.0.0.1:8000/todos
+curl -G http://127.0.0.1:8000/todos --data-urlencode 'q=复习'
+```
