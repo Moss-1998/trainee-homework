@@ -1,6 +1,6 @@
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from storage import add_todo, init_db, list_todos
 
@@ -21,7 +21,33 @@ class TodoHandler(BaseHTTPRequestHandler):
         if url.path != "/todos":
             return self.send_json(404, {"error": "路径不存在"})
 
-        self.send_json(200, list_todos())
+        if not url.query:
+            return self.send_json(200, list_todos())
+
+        try:
+            params = parse_qs(url.query, keep_blank_values=True, errors="strict")
+        except ValueError:
+            return self.send_json(400, {"error": "查询参数格式错误"})
+
+        keywords = params.get("q", [])
+        if len(params) != 1 or len(keywords) != 1:
+            return self.send_json(400, {"error": "请提供一个查询参数 q"})
+
+        keyword = keywords[0].strip()
+        if not keyword:
+            return self.send_json(400, {"error": "关键词不能为空"})
+
+        keyword = keyword.casefold()
+        matches = []
+        for todo in list_todos():
+            title = todo["title"].casefold()
+            if keyword in title:
+                matches.append(todo)
+
+        if not matches:
+            return self.send_json(404, {"error": "未找到匹配的待办"})
+
+        self.send_json(200, matches)
 
     def do_POST(self):
         url = urlsplit(self.path)
